@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поймай фишинг</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ЭКРАН 1: Детектор (Начальный) -->
+    <div id="screen-detector-main" class="screen active">
+        <div class="switch-tabs">
+            <button class="tab active-tab">URL Detector</button>
+            <button class="tab" onclick="showScreen('screen-game-theory')">Game</button>
+        </div>
+        
+        <div class="main-card">
+            <input type="text" id="urlInput" class="input-field" placeholder="Paste a suspicious link or email into this input field.">
+            <button id="verifyBtn" class="btn-primary">Verify</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: Результат Опасно -->
+    <div id="screen-detector-bad" class="screen">
+        <div class="switch-tabs">
+            <button class="tab active-tab">URL Detector</button>
+        </div>
+        <div class="main-card bg-red">
+            <div class="result-header">
+                <span id="badUrlText">OnlIne.sberbank.ru</span>
+                <button class="btn-secondary" onclick="showScreen('screen-detector-main')">Verify</button>
+            </div>
+            <p class="result-text text-red">The link is suspicious because it contains many replaced letters and other symbols.</p>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: Результат Безопасно -->
+    <div id="screen-detector-good" class="screen">
+        <div class="switch-tabs">
+            <button class="tab active-tab">URL Detector</button>
+        </div>
+        <div class="main-card bg-green">
+            <div class="result-header">
+                <span id="goodUrlText">online.sberbank.ru</span>
+                <button class="btn-secondary" onclick="showScreen('screen-detector-main')">Verify</button>
+            </div>
+            <p class="result-text text-green">The link has been checked and shows no signs of phishing.</p>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: Теория -->
+    <div id="screen-game-theory" class="screen">
+        <div class="switch-tabs">
+            <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+            <button class="tab active-tab">Phishing Scam Game</button>
+        </div>
+        
+        <div class="game-container">
+            <div class="side-buttons">
+                <button class="circle-btn active-circle">Theory</button>
+                <button class="circle-btn" onclick="showScreen('screen-game-practice')">Practice</button>
+            </div>
+            <div class="theory-content">
+                <p><strong>Фишинг</strong> - это когда мошенники притворяются знакомыми или компаниями, чтобы выкрасть твои пароли или деньги. Вот как их вычислить:</p>
+                <p><strong>1.Срочность </strong></p>
+                <p>Мошенники всегда торопят: «Ваш аккаунт заблокирован!», «Деньги списываются!», «Подтвердите данные за 5 минут!». Настоящие банки и сервисы никогда не торопят.</p>
+                <p><strong>2.Странный отправитель</strong></p>
+                <p>Всегда смотри на то, откуда пришло письмо. Если написано «Сбербанк», а адрес sberbank-security777@mail.ru — это обман. Настоящий адрес обычно выглядит как online.sberbank.ru</p>
+                <p><strong>3.Страшные ссылки</strong></p>
+                <p>Если в письме просят перейти по ссылке, посмотри на неё внимательно (наведи мышку, не кликая). Мошенники часто делают похожие адреса с ошибками: вместо gosuslugi.ru пишут gosuslugi-com.ru.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 5: Практика -->
+    <div id="screen-game-practice" class="screen">
+        <div class="switch-tabs">
+            <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+            <button class="tab active-tab">Phishing Scam Game</button>
+        </div>
+        
+        <div class="game-container">
+            <div class="side-buttons">
+                <button class="circle-btn" onclick="showScreen('screen-game-theory')">Theory</button>
+                <button class="circle-btn active-circle">Practice</button>
+            </div>
+            <div class="theory-content">
+                <p><strong>Тебе пришло письмо. Что делать?</strong></p>
+                <p>«Здравствуйте! Служба безопасности магазина "М.Видео". Мы зафиксировали попытку входа в ваш личный кабинет из другого города. Если это были не вы, пожалуйста, срочно подтвердите, что ваш аккаунт в безопасности. Для этого перейдите по ссылке: <strong>http://mvideo-bonus.ru/login».</strong></p>
+                <p><strong>Твои действия:</strong></p>
+                <p><strong>А)</strong> Перейти по ссылке и войти в аккаунт, чтобы проверить историю заказов и убедиться, что ничего не купили.</p>
+                <p><strong>Б)</strong> Зайти в официальное приложение «М.Видео» на телефоне, чтобы проверить статус своего бонусного счета и безопасность.</p>
+                <p><strong>В)</strong> Ответить на это письмо с просьбой удалить аккаунт, так как вы не совершали вход из другого города.</p>
+                <p><strong>Г)</strong> Переслать это письмо другу, чтобы он тоже посмотрел, не приходило ли ему такое же сообщение.</p>
+                <div class="btn-group">
+                    <button class="btn-secondary">Hint</button>
+                    <button class="btn-secondary" onclick="showScreen('screen-game-theory')">Return to the theory block</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
