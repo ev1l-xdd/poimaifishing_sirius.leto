@@ -1,0 +1,167 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #e6f4fa; /* Светло-голубой фон */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Прячем все экраны по умолчанию */
+.screen {
+    display: none;
+    width: 100%;
+    max-width: 1000px;
+    padding: 20px;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Показываем только активный экран */
+.screen.active {
+    display: flex;
+}
+
+/* Переключатель вкладок (Пилюля) */
+.switch-tabs {
+    background: #c9cef8;
+    border-radius: 30px;
+    padding: 5px;
+    display: flex;
+    margin-bottom: 40px;
+}
+
+.tab {
+    background: transparent;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+}
+
+.tab.active-tab {
+    background: #f3f3f3;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Карточки */
+.main-card {
+    background: #f4f4f4;
+    width: 100%;
+    border-radius: 30px;
+    padding: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+
+/* Красный и Зеленый фоны для результатов */
+.bg-red { background: #f8d7da; }
+.bg-green { background: #d4edda; }
+
+.result-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+    margin-bottom: 50px;
+}
+
+.result-text { width: 100%; font-size: 14px; }
+.text-red { color: #a11e24; }
+.text-green { color: #1e6b2e; }
+
+/* Поля ввода и кнопки */
+.input-field {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    outline: none;
+    color: #555;
+    padding: 10px;
+}
+
+.btn-primary {
+    background: #e0e0e0;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: 0.2s;
+}
+.btn-primary:hover { background: #d0d0d0; }
+
+.btn-secondary {
+    background: #e0e0e0;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+.btn-secondary:hover { background: #d0d0d0; }
+
+/* Экраны теории и практики */
+.game-container {
+    display: flex;
+    gap: 30px;
+    width: 100%;
+    align-items: flex-start;
+}
+
+.side-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.circle-btn {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: #c9cef8;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.circle-btn.active-circle {
+    border-color: #5a62c9;
+    background: #aeb5f5;
+}
+
+.theory-content {
+    background: #f6ebd7;
+    padding: 40px;
+    border-radius: 40px;
+    flex-grow: 1;
+    line-height: 1.6;
+    font-size: 15px;
+    color: #222;
+}
+
+.theory-content p { margin-bottom: 15px; }
+.theory-content ul { margin-left: 20px; margin-bottom: 20px; }
+
+.btn-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+}
