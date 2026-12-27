@@ -49,58 +49,113 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 4: Теория -->
-    <div id="screen-game-theory" class="screen">
-        <div class="switch-tabs">
-            <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
-            <button class="tab active-tab">Phishing Scam Game</button>
-        </div>
-        
-        <div class="game-container">
-            <div class="side-buttons">
-                <button class="circle-btn active-circle">Theory</button>
-                <button class="circle-btn" onclick="showScreen('screen-game-practice')">Practice</button>
-            </div>
-            <div class="theory-content">
-                <p><strong>Фишинг</strong> - это когда мошенники притворяются знакомыми или компаниями, чтобы выкрасть твои пароли или деньги. Вот как их вычислить:</p>
-                <p><strong>1.Срочность </strong></p>
-                <p>Мошенники всегда торопят: «Ваш аккаунт заблокирован!», «Деньги списываются!», «Подтвердите данные за 5 минут!». Настоящие банки и сервисы никогда не торопят.</p>
-                <p><strong>2.Странный отправитель</strong></p>
-                <p>Всегда смотри на то, откуда пришло письмо. Если написано «Сбербанк», а адрес sberbank-security777@mail.ru — это обман. Настоящий адрес обычно выглядит как online.sberbank.ru</p>
-                <p><strong>3.Страшные ссылки</strong></p>
-                <p>Если в письме просят перейти по ссылке, посмотри на неё внимательно (наведи мышку, не кликая). Мошенники часто делают похожие адреса с ошибками: вместо gosuslugi.ru пишут gosuslugi-com.ru.</p>
-            </div>
-        </div>
-    </div>
+   <!-- ЭКРАН ТЕОРИИ (один на всё) -->
+<div id="screen-game-theory" class="screen">
+    <div class="switch-tabs">
+    <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+    <button class="tab active-tab">Phishing Scam Game</button>
+</div>
 
-    <!-- ЭКРАН 5: Практика -->
-    <div id="screen-game-practice" class="screen">
-        <div class="switch-tabs">
-            <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
-            <button class="tab active-tab">Phishing Scam Game</button>
+    <div class="theory-menu-layout">
+        <div class="side-buttons">
+            <button class="circle-btn active-circle" onclick="showTheoryView('menu')">Theory</button>
+            <button class="circle-btn" onclick="showScreen('screen-game-practice')">Practice</button>
         </div>
-        
-        <div class="game-container">
-            <div class="side-buttons">
-                <button class="circle-btn" onclick="showScreen('screen-game-theory')">Theory</button>
-                <button class="circle-btn active-circle">Practice</button>
-            </div>
-            <div class="theory-content">
-                <p><strong>Тебе пришло письмо. Что делать?</strong></p>
-                <p>«Здравствуйте! Служба безопасности магазина "М.Видео". Мы зафиксировали попытку входа в ваш личный кабинет из другого города. Если это были не вы, пожалуйста, срочно подтвердите, что ваш аккаунт в безопасности. Для этого перейдите по ссылке: <strong>http://mvideo-bonus.ru/login».</strong></p>
-                <p><strong>Твои действия:</strong></p>
-                <p><strong>А)</strong> Перейти по ссылке и войти в аккаунт, чтобы проверить историю заказов и убедиться, что ничего не купили.</p>
-                <p><strong>Б)</strong> Зайти в официальное приложение «М.Видео» на телефоне, чтобы проверить статус своего бонусного счета и безопасность.</p>
-                <p><strong>В)</strong> Ответить на это письмо с просьбой удалить аккаунт, так как вы не совершали вход из другого города.</p>
-                <p><strong>Г)</strong> Переслать это письмо другу, чтобы он тоже посмотрел, не приходило ли ему такое же сообщение.</p>
-                <div class="btn-group">
-                    <button class="btn-secondary">Hint</button>
-                    <button class="btn-secondary" onclick="showScreen('screen-game-theory')">Return to the theory block</button>
+
+        <!-- СОСТОЯНИЕ 1: ОГЛАВЛЕНИЕ (Frame 6) -->
+        <div id="theory-menu-view" class="theory-grid">
+            <button class="chapter-btn" onclick="openChapter(1)"><span>1</span> Что такое фишинг?</button>
+            <button class="chapter-btn" onclick="openChapter(8)"><span>8</span> Как распознать фишинговое письмо</button>
+            <button class="chapter-btn" onclick="openChapter(2)"><span>2</span> Почему фишинг работает</button>
+            <button class="chapter-btn" onclick="openChapter(9)"><span>9</span> Опасные ссылки и подмена доменов</button>
+            <button class="chapter-btn" onclick="openChapter(3)"><span>3</span> Как работает фишинговая атака</button>
+            <button class="chapter-btn" onclick="openChapter(10)"><span>10</span> Поддельные сайты и HTTPS</button>
+            <button class="chapter-btn" onclick="openChapter(4)"><span>4</span> Классический и целевой фишинг</button>
+            <button class="chapter-btn" onclick="openChapter(11)"><span>11</span> Что делать, если ты уже попался</button>
+            <button class="chapter-btn" onclick="openChapter(5)"><span>5</span> Смишинг: фишинг через СМС</button>
+            <button class="chapter-btn" onclick="openChapter(12)"><span>12</span> Как защитить аккаунт: 2FA</button>
+            <button class="chapter-btn" onclick="openChapter(6)"><span>6</span> Фишинг в соцсетях</button>
+            <button class="chapter-btn" onclick="openChapter(13)"><span>13</span> Цифровая гигиена каждый день</button>
+            <button class="chapter-btn" onclick="openChapter(7)"><span>7</span> Квишинг и поддельные QR</button>
+            <button class="chapter-btn" onclick="openChapter(14)"><span>14</span> Куда сообщать о фишинге</button>
+        </div>
+
+        <!-- СОСТОЯНИЕ 2: ГЛАВА + ТЕСТ (Frame 4) -->
+        <div id="theory-chapter-view" class="chapter-card" style="display: none;">
+            <h3 id="chapter-title">Глава 1. Что такое фишинг</h3>
+            <p id="chapter-text">Текст главы...</p>
+
+            <div class="mini-test-box">
+                <div class="test-columns">
+                    <div class="test-col" id="test-col-1"></div>
+                    <div class="test-col" id="test-col-2"></div>
                 </div>
             </div>
+
+            <div class="chapter-nav">
+                <button class="nav-arrow" onclick="prevChapter()">‹</button>
+                <span class="nav-counter" id="chapter-counter">1</span>
+                <button class="nav-arrow" onclick="nextChapter()">›</button>
+                <button class="back-to-menu" onclick="showTheoryView('menu')">К оглавлению</button>
+            </div>
         </div>
     </div>
+</div>
 
+<!-- ЭКРАН 5: Практика -->
+<div id="screen-game-practice" class="screen">
+    <div class="switch-tabs">
+        <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+        <button class="tab active-tab">Phishing Scam Game</button>
+    </div>
+
+    <div class="theory-menu-layout">
+        <div class="side-buttons">
+            <button class="circle-btn" onclick="showScreen('screen-game-theory')">Theory</button>
+            <button class="circle-btn active-circle">Practice</button>
+        </div>
+
+        <div class="chapter-card">
+            <h3>Тебе пришло письмо. Что делать?</h3>
+            <p>«Здравствуйте! Служба безопасности магазина "М.Видео". Мы зафиксировали попытку входа в ваш личный кабинет из другого города. Если это были не вы, пожалуйста, срочно подтвердите, что ваш аккаунт в безопасности. Для этого перейдите по ссылке: <strong>http://mvideo-bonus.ru/login</strong>».</p>
+
+            <p><strong>Твои действия:</strong></p>
+
+            <div class="practice-options">
+                <label class="test-option">
+                    <input type="radio" name="practiceAnswer" value="A">
+                    А) Перейти по ссылке и войти в аккаунт, чтобы проверить историю заказов и убедиться, что ничего не купили.
+                </label>
+                <label class="test-option">
+                    <input type="radio" name="practiceAnswer" value="B">
+                    Б) Зайти в официальное приложение «М.Видео» на телефоне, чтобы проверить статус своего бонусного счета и безопасность.
+                </label>
+                <label class="test-option">
+                    <input type="radio" name="practiceAnswer" value="C">
+                    В) Ответить на это письмо с просьбой удалить аккаунт, так как вы не совершали вход из другого города.
+                </label>
+                <label class="test-option">
+                    <input type="radio" name="practiceAnswer" value="D">
+                    Г) Переслать это письмо другу, чтобы он тоже посмотрел, не приходило ли ему такое же сообщение.
+                </label>
+            </div>
+
+            <div id="practiceResult" class="practice-result" style="display:none;"></div>
+
+            <div class="chapter-nav">
+                <button class="nav-arrow" onclick="prevPractice()">‹</button>
+                <span class="nav-counter" id="practice-counter">1</span>
+                <button class="nav-arrow" onclick="nextPractice()">›</button>
+            </div>
+
+            <div class="practice-buttons">
+                <button class="btn-secondary" onclick="showHint()">Hint</button>
+                <button class="btn-primary" onclick="checkPractice()">Ответить</button>
+                <button class="btn-secondary" onclick="showScreen('screen-game-theory')">Return to the theory block</button>
+            </div>
+        </div>
+    </div>
+</div>
     <script src="script.js"></script>
 </body>
 </html>
