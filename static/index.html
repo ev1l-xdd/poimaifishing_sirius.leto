@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поймай фишинг</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
 
+    <!-- ЭКРАН 1: Детектор (Начальный) -->
+    <div id="screen-detector-main" class="screen active">
+        <div class="switch-tabs">
+            <button class="tab active-tab">URL Detector</button>
+            <button class="tab" onclick="showScreen('screen-game-theory')">Game</button>
+        </div>
+        
+        <div class="main-card">
+            <textarea id="urlInput" class="input-field" rows="2" maxlength="5000" placeholder="Paste a suspicious link or email into this input field."></textarea>
+            <button id="verifyBtn" class="btn-primary">Verify</button>
+            <label class="external-option">
+                <input type="checkbox" id="externalCheck" checked>
+                Дополнительно проверить через Phishunt.io
+            </label>
+            <p class="external-note">При включённой проверке адрес ссылки будет отправлен во внешний сервис. Не вводите личные ссылки для входа и восстановления пароля.</p>
+            <p id="detectorError" class="error-text" role="alert" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: Результат Опасно -->
+    <div id="screen-detector-bad" class="screen">
+        <div class="switch-tabs">
+            <button class="tab active-tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+            <button class="tab" onclick="showScreen('screen-game-theory')">Game</button>
+        </div>
+        <div class="main-card bg-red">
+            <div class="result-header">
+                <span id="badUrlText">Обнаружены признаки фишинга</span>
+                <button class="btn-secondary" onclick="showScreen('screen-detector-main')">Verify</button>
+            </div>
+            <div id="badDetails" class="result-text text-red"></div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: Результат Безопасно -->
+    <div id="screen-detector-good" class="screen">
+        <div class="switch-tabs">
+            <button class="tab active-tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+            <button class="tab" onclick="showScreen('screen-game-theory')">Game</button>
+        </div>
+        <div class="main-card bg-green">
+            <div class="result-header">
+                <span id="goodUrlText">Явная угроза не обнаружена</span>
+                <button class="btn-secondary" onclick="showScreen('screen-detector-main')">Verify</button>
+            </div>
+            <div id="goodDetails" class="result-text text-green"></div>
+        </div>
+    </div>
+
+   <!-- ЭКРАН ТЕОРИИ (один на всё) -->
+<div id="screen-game-theory" class="screen">
+    <div class="switch-tabs">
+    <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+    <button class="tab active-tab">Phishing Scam Game</button>
+</div>
+
+    <div class="theory-menu-layout">
+        <div class="side-buttons">
+            <button class="circle-btn active-circle" onclick="showTheoryView('menu')">Theory</button>
+            <button class="circle-btn" onclick="showScreen('screen-game-practice')">Practice</button>
+        </div>
+
+        <!-- СОСТОЯНИЕ 1: ОГЛАВЛЕНИЕ (Frame 6) -->
+        <div id="theory-menu-view" class="theory-grid">
+            <p>Загрузка учебника...</p>
+        </div>
+
+        <!-- СОСТОЯНИЕ 2: ГЛАВА + ТЕСТ (Frame 4) -->
+        <div id="theory-chapter-view" class="chapter-card" style="display: none;">
+            <h3 id="chapter-title"></h3>
+            <p id="chapter-text"></p>
+
+            <div class="mini-test-box">
+                <div class="test-columns" id="testColumns"></div>
+            </div>
+
+            <div class="chapter-nav">
+                <button class="nav-arrow" onclick="prevChapter()">‹</button>
+                <span class="nav-counter" id="chapter-counter">1</span>
+                <button class="nav-arrow" onclick="nextChapter()">›</button>
+                <button class="back-to-menu" onclick="showTheoryView('menu')">К оглавлению</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ЭКРАН 5: Практика -->
+<div id="screen-game-practice" class="screen">
+    <div class="switch-tabs">
+        <button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button>
+        <button class="tab active-tab">Phishing Scam Game</button>
+    </div>
+
+    <div class="theory-menu-layout">
+        <div class="side-buttons">
+            <button class="circle-btn" onclick="showScreen('screen-game-theory')">Theory</button>
+            <button class="circle-btn active-circle">Practice</button>
+        </div>
+
+        <div class="chapter-card">
+            <h3 id="practiceTitle">Распознай фишинг</h3>
+            <div id="practiceCard"></div>
+            <div class="practice-options" id="practiceOptions">
+                <label class="test-option"><input type="radio" name="practiceAnswer" value="phishing"> Фишинг</label>
+                <label class="test-option"><input type="radio" name="practiceAnswer" value="safe"> Не фишинг</label>
+            </div>
+            <div id="practiceResult" class="practice-result" style="display:none;"></div>
+
+            <div class="chapter-nav">
+                <button id="prevPracticeBtn" class="nav-arrow" onclick="prevPractice()">‹</button>
+                <span class="nav-counter" id="practice-counter">1</span>
+                <button id="nextPracticeBtn" class="nav-arrow" onclick="nextPractice()">›</button>
+            </div>
+
+            <div class="practice-buttons">
+                <button id="hintBtn" class="btn-secondary" onclick="showHint()">Hint</button>
+                <button id="answerBtn" class="btn-primary" onclick="checkPractice()">Ответить</button>
+                <button class="btn-secondary" onclick="showScreen('screen-game-theory')">Return to the theory block</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="screen-game-result" class="screen">
+    <div class="switch-tabs"><button class="tab" onclick="showScreen('screen-detector-main')">URL Detector</button><button class="tab active-tab" onclick="showScreen('screen-game-theory')">Game</button></div>
+    <div class="chapter-card result-card"><h3>Итоги игры</h3><div id="gameSummary" aria-live="polite"></div><div class="practice-buttons"><button class="btn-primary" onclick="restartPractice()">Играть снова</button><button class="btn-secondary" onclick="showScreen('screen-game-theory')">К теории</button></div></div>
+</div>
+    <script src="/script.js"></script>
+</body>
+</html>
