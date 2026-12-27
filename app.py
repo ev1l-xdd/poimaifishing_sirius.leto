@@ -1,15 +1,22 @@
+import time
+import requests
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from theory import LESSONS
 from features import FEATURE_NAMES, explain, extract_features, find_urls
 from game_data import MEMO, HINTS, TIPS, QUESTIONS
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="static", static_url_path="")
 app.json.ensure_ascii = False
 CORS(app)
 
 
-# вместо мл пока что
+@app.get("/")
+def home():
+    return app.send_static_file("index.html")
+
+
 def risk(features):
     signs = dict(zip(FEATURE_NAMES, features))
     score = 0
@@ -32,6 +39,86 @@ def risk(features):
     return min(score, 1.0)
 
 
+PHISHUNT_API_URL = "https://phishunt.io/api/v1/analyze"
+PHISHUNT_TTL = 2 * 60 * 60          
+PHISHUNT_CACHE_MAX = 1000
+
+_phishunt_cache = {}
+
+
+def phishunt_verdict_word(verdict):
+    words = {
+        "phishing": "фишинг",
+        "likely_phishing": "похоже на фишинг",
+        "suspicious": "подозрительно",
+        "no_evidence": "нет данных",
+        "not_assessed": "не проверено",
+    }
+    return words.get(verdict, verdict or "нет данных")
+
+
+def check_url_phishunt(url):
+    if not url.lower().startswith(("http://", "https://")) or len(url) > 2048:
+        return None
+
+    now = time.time()
+    cached = _phishunt_cache.get(url)
+    if cached and now - cached["time"] < PHISHUNT_TTL:
+        return cached["data"]
+
+    try:
+        response = requests.get(PHISHUNT_API_URL, params={"url": url}, timeout=5, allow_redirects=False)
+        if response.status_code == 429 or 300 <= response.status_code < 400:  # лимит или перенаправление
+            return None
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError):
+        return None  
+
+    if not isinstance(data, dict):
+        return None
+    verdict = data.get("verdict")
+    if verdict not in ("phishing", "likely_phishing", "suspicious", "no_evidence", "not_assessed"):
+        return None
+    feeds = data.get("external_feeds")
+    if not isinstance(feeds, dict):
+        feeds = {}
+    signals = data.get("top_signals")
+    if not isinstance(signals, list):
+        signals = []
+    signals = [
+        (item.get("label", item.get("signal")), item.get("points"))
+        for item in signals if isinstance(item, dict)
+    ]
+    live = data.get("live_analysis")
+    probability = data.get("probability")
+    if not isinstance(live, dict):
+        live = {}
+    if not isinstance(probability, dict):
+        probability = {}
+    result = {
+        "verdict": data.get("verdict"),
+        "verdict_ru": phishunt_verdict_word(data.get("verdict")),
+        "verdict_basis": data.get("verdict_basis"),
+        "score": live.get("url_risk"),
+        "probability": probability.get("percent"),
+        "phishunt_score": data.get("score"),
+        "tier": data.get("verdict_tier") or data.get("tier"),
+        "feeds": {
+            "google_safe_browsing": feeds.get("malicious_google"),
+            "openphish": feeds.get("malicious_openphish"),
+            "phishtank": feeds.get("malicious_phishtank"),
+            "urlscan": feeds.get("malicious_urlscan"),
+        },
+        "top_signals": signals,
+    }
+    _phishunt_cache[url] = {"time": now, "data": result}
+    if len(_phishunt_cache) > PHISHUNT_CACHE_MAX:
+        oldest = min(_phishunt_cache, key=lambda k: _phishunt_cache[k]["time"])
+        _phishunt_cache.pop(oldest)
+    return result
+
+
 def error(text, code=400):
     return jsonify({"error": text}), code
 
@@ -42,7 +129,7 @@ def find(items, id):
             return item
     return None
 
-def check_url(url):
+def check_url(url, external=True):
     features = extract_features(url)
     score = risk(features)
     reasons = explain(features)
@@ -55,16 +142,34 @@ def check_url(url):
     else:
         result = "safe"
         confidence = 1 - score
-        advice = "Явных признаков фишинга нет, но это не гарантирует безопасность сайта"
+        advice = "Оценка ниже порога опасности. Это не гарантирует безопасность сайта."
         if not reasons:
             reasons = ["Явных признаков фишинга не найдено"]
-    return {
+    result = {
         "url": url,
         "result": result,
         "confidence": round(confidence, 2),
         "reasons": reasons,
         "advice": advice
     }
+
+    ph = check_url_phishunt(url) if external else None
+    result["phishunt"] = ph
+    if not external:
+        result["phishunt_status"] = "disabled"
+    elif not url.lower().startswith(("http://", "https://")) or len(url) > 2048:
+        result["phishunt_status"] = "not_supported"
+    else:
+        result["phishunt_status"] = "checked" if ph else "unavailable"
+
+    if ph and ph["verdict"] in ("phishing", "likely_phishing", "suspicious"):
+        result["result"] = "phishing"
+        result["confidence"] = round(max(score, 0.9 if ph["verdict"] == "phishing" else 0.5), 2)
+        result["reasons"] = [reason for reason in result["reasons"]
+                             if reason != "Явных признаков фишинга не найдено"]
+        result["reasons"].append("По данным phishunt.io: " + ph["verdict_ru"])
+        result["advice"] = "Не переходите по ссылке и не вводите данные. Проверьте адрес через официальный сайт."
+    return result
 
 
 @app.post("/api/check")
@@ -80,6 +185,9 @@ def check():
         return error("Вставьте ссылку или текст для проверки")
     if len(text) > 5000:
         return error("Слишком длинный текст (максимум 5000 символов)")
+    external = data.get("external", True)
+    if type(external) is not bool:
+        return error("Поле external должно быть true или false")
     urls = find_urls(text)
     if not urls:
         return error("В тексте не найдено ни одной ссылки")
@@ -87,12 +195,12 @@ def check():
     result = "safe"
     try:
         for url in urls[:10]:
-            item = check_url(url)
+            item = check_url(url, external)
             results.append(item)
             if item["result"] == "phishing":
                 result = "phishing"
     except ValueError:
-        return error("Некорректный формкт ссылки")
+        return error("Некорректный формат ссылки")
     return jsonify({"result": result, "results": results})
 
 
@@ -152,6 +260,8 @@ def game_result():
     if not isinstance(data, dict):
         return error("Некорректный формат")
     answers = data.get("answers")
+    if not isinstance(answers, list) or not answers:
+        return error("Нужен непустой список ответов")
     score = 0
     series = 0
     count = 0
@@ -160,10 +270,12 @@ def game_result():
     used = []
     for item in answers:
         if not isinstance(item, dict):
-            return error("Некорректный формат ответв")
+            return error("Некорректный формат ответа")
         id = item.get("question_id")
         answer = item.get("answer")
         hint = item.get("hint", False)
+        if type(hint) is not bool:
+            return error("Подсказка должна быть true или false")
         if type(id) is not int:
             return error("Некорректный номер вопроса")
         if id in used:

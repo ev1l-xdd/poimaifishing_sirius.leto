@@ -80,6 +80,8 @@ def fake_brand(host: str) -> int:
 def extract_features(url: str) -> list:
     full, url_parts = parse_url(url)
     host = (url_parts.hostname or "").lower()
+    if url_parts.scheme.lower() not in ("http", "https") or not host or "." not in host or any(c.isspace() for c in host):
+        raise ValueError("Некорректная ссылка")
     text = unquote(full.lower())
     tld = host.split(".")[-1] if "." in host else ""
     is_ip = bool(re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", host))
